@@ -28,7 +28,7 @@ export function Setup(props: {
 
   async function start() {
     setError(null);
-    const trimmed = key.trim();
+    const trimmed = key.replace(/\s+/g, "").replace(/^["']|["']$/g, "");
     if (trimmed.toLowerCase() === "mock") return props.onStart({ kind: "mock" });
     if (!trimmed) return setError("Paste a Gemini API key first.");
     setChecking(true);
@@ -38,9 +38,12 @@ export function Setup(props: {
       sessionStorage.setItem(KEY_STORE, trimmed);
       props.onStart(mode);
     } catch (e) {
+      const text = e instanceof Error ? e.message : "unknown error";
       const msg = e instanceof GeminiError && e.rateLimited
         ? "This key has hit its rate limit. Wait a minute and try again."
-        : `That key didn't work: ${e instanceof Error ? e.message : "unknown error"}`;
+        : /ACCESS_TOKEN_TYPE_UNSUPPORTED|API_KEY_INVALID|UNAUTHENTICATED/.test(text) || (e instanceof GeminiError && e.status === 401)
+          ? "Google rejected this key. Both key formats (AQ.… and AIza…) work here, so create a fresh key in a new project at aistudio.google.com/apikey and paste it again."
+          : `That key didn't work: ${text}`;
       setError(msg);
     } finally {
       setChecking(false);
@@ -70,7 +73,7 @@ export function Setup(props: {
             type="password"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Paste your key (starts with AIza...)"
+            placeholder="Paste your key (starts with AQ. or AIza)"
             value={key}
             onChange={(e) => setKey(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && start()}

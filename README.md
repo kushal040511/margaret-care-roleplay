@@ -4,6 +4,9 @@ A voice role-play prototype for care students. The student talks out loud with *
 
 Built for the GEMINI Education AI Agent Development assignment. Everything here is fictional: no real resident or student data.
 
+- **Live demo:** https://margaret-care-roleplay-xclv.vercel.app (desktop Chrome; type `mock` as the key for an offline test run)
+- **One-page design note:** [docs/Margaret_design_note.pdf](docs/Margaret_design_note.pdf)
+
 ![Session with the coach view](docs/screenshots/2-session.png)
 
 ## Try it
